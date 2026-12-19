@@ -1,0 +1,286 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "tube": "meridian_technique_lots:block/lot_tube",
+    "particle": "meridian_technique_lots:block/lot_tube"
+  },
+  "elements": [
+    {
+      "name": "tube",
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6,
+            10
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            6,
+            10
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            6,
+            10
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            6,
+            10
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            12,
+            6
+          ],
+          "texture": "#tube"
+        },
+        "down": {
+          "uv": [
+            6,
+            6,
+            12,
+            12
+          ],
+          "texture": "#tube",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "lot_0",
+      "from": [
+        6.5,
+        9,
+        7
+      ],
+      "to": [
+        7.5,
+        14,
+        8
+      ],
+      "rotation": {
+        "angle": 8,
+        "axis": "z",
+        "origin": [
+          7.0,
+          9,
+          7.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            0,
+            13,
+            5
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            12,
+            0,
+            13,
+            5
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            12,
+            0,
+            13,
+            5
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            12,
+            0,
+            13,
+            5
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            12,
+            0,
+            13,
+            1
+          ],
+          "texture": "#tube"
+        }
+      }
+    },
+    {
+      "name": "lot_1",
+      "from": [
+        8,
+        9,
+        8.6
+      ],
+      "to": [
+        9,
+        15,
+        9.6
+      ],
+      "rotation": {
+        "angle": -6,
+        "axis": "x",
+        "origin": [
+          8.5,
+          9,
+          9.1
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            0,
+            14,
+            6
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            13,
+            0,
+            14,
+            6
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            13,
+            0,
+            14,
+            6
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            13,
+            0,
+            14,
+            6
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            13,
+            0,
+            14,
+            1
+          ],
+          "texture": "#tube"
+        }
+      }
+    },
+    {
+      "name": "lot_2",
+      "from": [
+        9,
+        9,
+        6.6
+      ],
+      "to": [
+        10,
+        13.5,
+        7.6
+      ],
+      "rotation": {
+        "angle": -9,
+        "axis": "z",
+        "origin": [
+          9.5,
+          9,
+          7.1
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            0,
+            15,
+            4.5
+          ],
+          "texture": "#tube"
+        },
+        "south": {
+          "uv": [
+            14,
+            0,
+            15,
+            4.5
+          ],
+          "texture": "#tube"
+        },
+        "east": {
+          "uv": [
+            14,
+            0,
+            15,
+            4.5
+          ],
+          "texture": "#tube"
+        },
+        "west": {
+          "uv": [
+            14,
+            0,
+            15,
+            4.5
+          ],
+          "texture": "#tube"
+        },
+        "up": {
+          "uv": [
+            14,
+            0,
+            15,
+            1
+          ],
+          "texture": "#tube"
+        }
+      }
+    }
+  ]
+}

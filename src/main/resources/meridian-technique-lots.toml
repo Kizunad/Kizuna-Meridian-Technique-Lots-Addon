@@ -1,0 +1,13 @@
+# 抽签得功法。改完重启生效。
+
+# 选定出身后送一次；已经选过出身的老玩家进服时补这一次。
+gift = true
+# 每过几个在线日攒一次，最多攒几次；interval_days 写 0 就只有送的那一次。
+interval_days = 7
+max_charges = 2
+# 一次抽出几支签，1 到 5。
+lots = 3
+# 选定以后怎么给："learn" 直接学会，"scroll" 给一卷卷轴。
+grant = "learn"
+# 功法附属标了可抽、但这个服务器不想让人抽到的卷，写卷 ID。
+excluded_volumes = []

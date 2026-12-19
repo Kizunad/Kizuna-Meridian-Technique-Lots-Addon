@@ -1,0 +1,141 @@
+plugins {
+    id 'java-library'
+    alias(libs.plugins.fabric.loom)
+}
+
+group = 'dev.kizuna.meridian.lots'
+version = '0.1.0'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.wispforest.io/releases' }
+    // owo 0.13 依赖的 kdl4j 只发布在 JitPack，只从那里取这一组。
+    maven {
+        url = 'https://jitpack.io'
+        content { includeGroup 'com.github.kdl-org' }
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(libs.versions.java.get())
+    withSourcesJar()
+}
+
+dependencies {
+    // 26.x 不混淆：直接用官方名编译，模组依赖也不经重映射。
+    minecraft libs.minecraft
+    implementation libs.fabric.loader
+    implementation libs.fabric.api
+    // 签筒界面和出身事件归出身；目录、学卷和卷轴物品归功法库；庙的位置和在线时长归剧情；配置读写归 Framework。
+    // Kizuna 附属之间一律硬依赖，开发运行由完整装配装入同一批安装 JAR。
+    compileOnly files(kizunaWorkspace.artifact('framework', 'server', false),
+            kizunaWorkspace.artifact('origin', 'shared', false),
+            kizunaWorkspace.artifact('origin', 'fabric', false),
+            kizunaWorkspace.artifact('technique', 'shared', false),
+            kizunaWorkspace.artifact('technique', 'server', false),
+            kizunaWorkspace.artifact('technique', 'fabric', false),
+            kizunaWorkspace.artifact('story', 'fabric', false))
+    compileOnly libs.tomlj
+    // 候选和功法卷都是 protobuf 消息，编译时要看得见它的基类；运行时由出身和功法库带着。
+    compileOnly libs.protobuf.java
+    testImplementation files(kizunaWorkspace.artifact('framework', 'server', false))
+    testImplementation libs.tomlj
+    testImplementation libs.junit4
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = libs.versions.java.get().toInteger()
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand([version: project.version]) { escapeBackslash = true }
+    }
+}
+
+jar { from 'LICENSE', 'NOTICE' }
+
+apply from: new File(kizunaWorkspace.directory('framework'), 'scripts/full-assembly.gradle')
+
+def gametestRunDirectory = providers.gradleProperty('gametestRunDir').getOrElse('build/gametest')
+
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+    clienttest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+dependencies {
+    // 假玩家登录用工作区共用的内存连接。
+    gametestImplementation files(kizunaWorkspace.artifact('technique', 'fabric', false).path
+            .replace('.jar', '-test-fixtures.jar'))
+    // 录像要在新旧两版界面之间切。
+    clienttestCompileOnly files(kizunaWorkspace.artifact('inventory-ui', '', false))
+    clienttestCompileOnly libs.owo
+}
+
+loom {
+    mods {
+        meridian_technique_lots { sourceSet sourceSets.main }
+        meridian_technique_lots_gametest { sourceSet sourceSets.gametest }
+        meridian_technique_lots_clienttest { sourceSet sourceSets.clienttest }
+    }
+    runs {
+        gametest {
+            server()
+            name '抽签得功法 GameTest'
+            source sourceSets.gametest
+            runDir gametestRunDirectory
+            vmArg '-Dfabric-api.gametest'
+            vmArg '-Dfabric-api.gametest.report-file=build/gametest-results.xml'
+            if (providers.gradleProperty('gametestFilter').isPresent()) {
+                vmArg "-Dfabric-api.gametest.filter=${providers.gradleProperty('gametestFilter').get()}"
+            }
+        }
+        clientGametest {
+            client()
+            source sourceSets.clienttest
+            runDir providers.gradleProperty('clienttestRunDir').getOrElse('build/clienttest')
+            vmArg '-Dfabric.client.gametest'
+            vmArg '-Dfabric.client.gametest.modid=meridian_technique_lots_clienttest'
+            programArgs '--width', '1280', '--height', '720'
+        }
+    }
+}
+
+tasks.named('runClientGametest') {
+    doFirst {
+        def directory = file(providers.gradleProperty('clienttestRunDir').getOrElse('build/clienttest'))
+        directory.mkdirs()
+        // 上一趟的结果文件留着会被当成这一趟过了。
+        new File(directory.parentFile, 'lots-client-results.txt').delete()
+        new File(directory, 'options.txt').text = 'onboardAccessibility:false\nlang:zh_cn\n'
+    }
+}
+
+afterEvaluate {
+    tasks.named('runGametest') {
+        doFirst {
+            // 每局从空目录新建世界；完整装配里的 owo 缺 eula.txt 时会读控制台确认，预先写好。
+            def runDirectory = file(gametestRunDirectory)
+            runDirectory.mkdirs()
+            new File(runDirectory, 'world').deleteDir()
+            new File(runDirectory, 'eula.txt').text = 'eula=true\n'
+            new File(runDirectory, 'server.properties').text = '''online-mode=false
+server-ip=127.0.0.1
+server-port=0
+generate-structures=false
+view-distance=2
+simulation-distance=2
+'''
+        }
+    }
+}

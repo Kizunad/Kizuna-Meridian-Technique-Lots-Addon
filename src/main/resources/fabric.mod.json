@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_technique_lots",
+  "version": "${version}",
+  "name": "经脉 - 抽签得功法",
+  "contact": {
+    "homepage": "https://github.com/Kizunad/Kizuna-Meridian-Technique-Lots-Addon",
+    "sources": "https://github.com/Kizunad/Kizuna-Meridian-Technique-Lots-Addon",
+    "issues": "https://github.com/Kizunad/Kizuna-Meridian-Technique-Lots-Addon/issues"
+  },
+  "description": "Draw lots for a beginner technique when you settle your origin, then again now and then at an earth shrine or a lot tube.\n选定出身后抽签得一卷入门功法；以后隔些日子，在土地庙或签筒前还能再抽。",
+  "authors": [
+    "Kizunad"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "icon": "assets/meridian_technique_lots/icon.png",
+  "environment": "*",
+  "depends": {
+    "java": ">=25",
+    "minecraft": "26.2",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "meridian_framework": "*",
+    "meridian_origin": "*",
+    "meridian_technique": "*",
+    "meridian_story": "*"
+  },
+  "entrypoints": {
+    "main": [
+      "dev.kizuna.meridian.lots.LotsMod"
+    ],
+    "client": [
+      "dev.kizuna.meridian.lots.client.LotsClient"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_technique_lots_clienttest",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": {"fabric-client-gametest": ["dev.kizuna.meridian.lots.LotsRecording"]},
+  "depends": {"meridian_technique_lots": "*"}
+}

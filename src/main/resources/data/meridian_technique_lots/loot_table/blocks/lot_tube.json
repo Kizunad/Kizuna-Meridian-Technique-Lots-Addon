@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"meridian_technique_lots:lot_tube"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]}
