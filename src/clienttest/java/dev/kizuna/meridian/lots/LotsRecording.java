@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -100,7 +101,7 @@ public final class LotsRecording implements FabricClientGameTest {
             await("出身界面没开", OPENING, client -> origin(client.gui.screen()));
             roll(LOOK);
             pick(modern, ORIGIN, 0, LOOK);
-            await("选完出身没摆出抽签", OPENING, client -> lots(client.gui.screen()));
+            awaitLots();
             roll(LOOK * 2);
             pick(modern, LOTS, 1, READ);
             await("选定以后界面没合上", WAIT, client -> !lots(client.gui.screen()));
@@ -113,9 +114,45 @@ public final class LotsRecording implements FabricClientGameTest {
                 isTrue(learned >= 1 && LotsStore.read(player).charges() == 0, "没学会：会 %s 卷，%s", learned,
                         LotsStore.read(player));
             });
+            if (modern) {
+                photograph(world);
+            }
         } finally {
             Files.write(directory.resolve("frames.tsv"), rows);
         }
+    }
+
+    /** 签筒摆在地上远近各拍一张，再拍物品栏里的图标。 */
+    private void photograph(TestSingleplayerContext world) throws IOException {
+        Path stills = Files.createDirectories(FRAMES.resolve("stills"));
+        String tube = LotsMod.id("lot_tube").toString();
+        var server = world.getServer();
+        context.setScreen(() -> null);
+        // 铺一块木板地、清出空处，签筒摆在正前方两格，旁边放个花盆比大小。
+        for (String command : List.of("time set noon", "weather clear", "gamemode survival @a", "clear @a",
+                "execute as @p at @s align xyz run tp @s ~0.5 ~ ~0.5 0 30",
+                "execute at @p run fill ~-4 ~ ~-2 ~4 ~4 ~7 air",
+                "execute at @p run fill ~-4 ~-1 ~-2 ~4 ~-1 ~7 oak_planks",
+                "execute at @p run setblock ~ ~ ~2 " + tube,
+                "execute at @p run setblock ~1 ~ ~2 flower_pot",
+                "item replace entity @p hotbar.1 with " + tube, "item replace entity @p inventory.0 with " + tube)) {
+            server.runCommand(command);
+        }
+        context.waitTicks(LOOK);
+        isTrue(context.computeOnClient(client -> client.level.getBlockState(client.player.blockPosition().south(2))
+                .is(LotTube.block())), "签筒没摆到地上");
+        still(stills.resolve("ground.png"));
+        server.runCommand("execute as @p at @s run tp @s ~ ~ ~0.9 0 48");
+        context.waitTicks(LOOK);
+        still(stills.resolve("ground-near.png"));
+        context.getInput().pressKey(options -> options.keyInventory);
+        context.waitTicks(LOOK);
+        isTrue(context.computeOnClient(client -> client.gui.screen() != null), "物品栏没打开");
+        still(stills.resolve("inventory.png"));
+    }
+
+    private void still(Path path) {
+        context.runOnClient(client -> capture(client, path));
     }
 
     /** 点开第几支（张）、看一会儿、点选定、再答一遍。 */
@@ -181,13 +218,29 @@ public final class LotsRecording implements FabricClientGameTest {
         context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
     }
 
+    /** 有的出身会授一卷，卷轴先摆出来；照玩家那样看一眼、按 Esc 合上，抽签才轮到。 */
+    private void awaitLots() {
+        await("选完出身没摆出抽签", OPENING, client -> client.gui.screen() != null && !origin(client.gui.screen()));
+        if (!context.computeOnClient(client -> lots(client.gui.screen()))) {
+            roll(LOOK);
+            rows.add("# 合上授的卷");
+            context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+            await("合上授的卷以后没摆出抽签", WAIT, client -> lots(client.gui.screen()));
+        }
+    }
+
+    // 出身和抽签共用一套界面，按钮的字也一样，只能按标题分。
     private static boolean origin(Screen screen) {
-        return screen != null && button(screen, ORIGIN, "later").isPresent();
+        return titled(screen, ORIGIN);
     }
 
     private static boolean lots(Screen screen) {
-        return screen != null && (button(screen, LOTS, "later").isPresent() || button(screen, LOTS, "choose").isPresent()
-                || button(screen, LOTS, "confirm.yes").isPresent());
+        return titled(screen, LOTS);
+    }
+
+    private static boolean titled(Screen screen, String prefix) {
+        return screen != null && screen.getTitle().getString()
+                .equals(Language.getInstance().getOrDefault(prefix + "title"));
     }
 
     private static Optional<AbstractWidget> button(Screen screen, String prefix, String part) {
