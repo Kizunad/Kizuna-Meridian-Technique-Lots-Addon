@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * 求签前的身体动作：神龛前上香、捧签筒摇。动作放完才摆签；中途走开、死了、签筒离手就作罢，次数不动。
- * 快慢按两臂爆发（0.6–1.5 倍），香和摇签的声响跟着同一个倍数挪。
+ * 快慢按两臂爆发（0.6–1 倍，练得强的按原速），香和摇签的声响跟着同一个倍数挪。
  */
 final class LotsRite {
     private static final Logger LOG = LoggerFactory.getLogger(LotsMod.MOD_ID);

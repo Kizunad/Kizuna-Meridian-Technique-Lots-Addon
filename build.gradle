@@ -78,6 +78,10 @@ dependencies {
     // 假玩家登录用工作区共用的内存连接。
     gametestImplementation files(kizunaWorkspace.artifact('technique', 'fabric', false).path
             .replace('.jar', '-test-fixtures.jar'))
+    // 练满两臂的测试身体走人体宿主记成长账。
+    gametestImplementation files(kizunaWorkspace.artifact('human', 'fabric', false),
+            kizunaWorkspace.artifact('human', 'server', false),
+            kizunaWorkspace.artifact('human', 'shared', false))
     // 录像要在新旧两版界面之间切。
     clienttestCompileOnly files(kizunaWorkspace.artifact('inventory-ui', '', false))
     clienttestCompileOnly libs.owo

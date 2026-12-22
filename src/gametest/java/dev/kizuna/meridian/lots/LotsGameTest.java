@@ -1,11 +1,14 @@
 package dev.kizuna.meridian.lots;
 
 import com.mojang.authlib.GameProfile;
+import dev.kizuna.meridian.human.fabric.TrainedArms;
 import dev.kizuna.meridian.lots.rules.LotsRecord;
 import dev.kizuna.meridian.technique.fabric.TechniqueFabric;
 import dev.kizuna.meridian.technique.fabric.testing.RecordingConnection;
 import dev.kizuna.meridian.technique.fabric.testing.TestPlayers;
 import dev.kizuna.meridian.technique.server.TechniqueService.VolumeAccess;
+import dev.kizuna.playeranimation.network.AnimationPackets;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,6 +26,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
@@ -77,6 +82,15 @@ public final class LotsGameTest {
             return connection.packets().stream().filter(ClientboundCustomPayloadPacket.class::isInstance)
                     .map(packet -> ((ClientboundCustomPayloadPacket) packet).payload())
                     .filter(LotsNetworking.Offer.class::isInstance).map(LotsNetworking.Offer.class::cast).toList();
+        }
+
+        /** 发给客户端的播放请求里有没有这一段。 */
+        boolean playing(String clip) {
+            return connection.packets().stream().filter(ClientboundCustomPayloadPacket.class::isInstance)
+                    .map(packet -> ((ClientboundCustomPayloadPacket) packet).payload())
+                    .filter(payload -> payload.type().equals(AnimationPackets.PLAY))
+                    .map(AnimationPackets.Payload.class::cast)
+                    .anyMatch(payload -> new String(payload.bytes(), StandardCharsets.ISO_8859_1).contains(clip));
         }
 
         void choose(String volume) {
@@ -368,6 +382,49 @@ public final class LotsGameTest {
                 stick.discard();
                 steps.after(2, () -> {
                     test.assertTrue(!LotsRite.smoking(id), "香撤掉了还在原地冒烟");
+                    visitor.leave();
+                    test.succeed();
+                });
+            });
+        });
+    }
+
+    // 两臂练满的人（爆发 1.5 倍）：动画仓只收不超过原速的倍率，报快了整个动作连同摆签都不会发生。
+    @GameTest(maxTicks = TIMEOUT)
+    public void trainedArmsPickUpTheTubeAndDraw(GameTestHelper test) {
+        BlockPos at = new BlockPos(2, 1, 2);
+        test.setBlock(at, LotTube.block());
+        trained(test, visitor -> use(test, visitor, at), LotsRite.Kind.SHAKE);
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void trainedArmsShakeTheHeldTubeAndDraw(GameTestHelper test) {
+        // 这一条照真客户端走：右键的包交给服务端的收包队列处理。
+        trained(test, visitor -> {
+            var player = visitor.player();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(LotTube.item()));
+            new ServerboundPlayerLoadedPacket().handle(player.connection);
+            test.getLevel().getServer().packetProcessor().scheduleIfPossible(player.connection,
+                    new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 1, 0, 0));
+        }, LotsRite.Kind.SHAKE);
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void trainedArmsOfferIncenseAndDraw(GameTestHelper test) {
+        trained(test, visitor -> LotsRite.begin(visitor.player(), LotsRite.Kind.INCENSE, LotsMod.service()),
+                LotsRite.Kind.INCENSE);
+    }
+
+    private static void trained(GameTestHelper test, Consumer<Visitor> start, LotsRite.Kind kind) {
+        var steps = new Steps(test);
+        steps.settled(UUID.randomUUID(), visitor -> {
+            double ratio = TrainedArms.train(visitor.player());
+            test.assertTrue(ratio > 1.4, "两臂没练上去：" + ratio);
+            start.accept(visitor);
+            steps.after(3, () -> {
+                test.assertTrue(LotsRite.busy(visitor.player()), "练满的人动作没开始 " + kind);
+                test.assertTrue(visitor.playing(kind.clip), "没发动作 " + kind.clip);
+                steps.when(() -> visitor.offers().size() == 2, "动作做完没摆签", () -> {
                     visitor.leave();
                     test.succeed();
                 });

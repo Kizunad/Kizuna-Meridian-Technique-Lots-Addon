@@ -14,7 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 final class LotsArms {
     private static final String ARM = "human:arm_muscle";
     static final float SLOWEST = 0.6F;
-    static final float FASTEST = 1.5F;
+    /** 动画仓只收 (0, 1]，报快了整段动作抛异常：练得再强也按剪辑原速放，不加快。 */
+    static final float FASTEST = 1;
 
     private LotsArms() { }
 
