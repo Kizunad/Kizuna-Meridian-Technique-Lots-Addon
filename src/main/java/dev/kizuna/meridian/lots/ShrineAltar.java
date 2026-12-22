@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractCandleBlock;
 
-/** 土地庙神龛上的蜡烛：右键就是求签，不把烛火吹灭。庙的位置向剧情查，建筑一格不动。 */
+/** 土地庙神龛上的蜡烛：右键就是上香求签，不把烛火吹灭。庙的位置向剧情查，建筑一格不动。 */
 final class ShrineAltar {
     private static final String SHRINE = "shrine";
 
@@ -26,7 +26,8 @@ final class ShrineAltar {
                     || tending(player.getMainHandItem()) || !at(server.level(), hit.getBlockPos())) {
                 return InteractionResult.PASS;
             }
-            service.open(server);
+            // 先上香，香插下去、拜完才摆签。
+            LotsRite.begin(server, LotsRite.Kind.INCENSE, service);
             return InteractionResult.SUCCESS;
         });
     }

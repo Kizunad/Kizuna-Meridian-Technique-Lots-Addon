@@ -56,21 +56,13 @@ final class LotsService {
         if (!player.isAlive() || player.isSpectator()) {
             return false;
         }
-        deliver(player);
-        LotsRecord record = accrue(player);
-        if (record.charges() <= 0) {
-            player.sendOverlayMessage(waiting(player, record));
+        Optional<Component> refusal = refusal(player);
+        if (refusal.isPresent()) {
+            player.sendOverlayMessage(refusal.get());
             return false;
         }
+        LotsRecord record = LotsStore.read(player);
         LotsPool pool = LotsPool.of(player, settings.excludedVolumes());
-        if (!pool.readable()) {
-            player.sendOverlayMessage(Component.translatable(MESSAGE + "no_body"));
-            return false;
-        }
-        if (pool.volumes().isEmpty()) {
-            player.sendOverlayMessage(Component.translatable(MESSAGE + (pool.locked() ? "locked" : "empty")));
-            return false;
-        }
         LotsRecord shown = LotsRules.offer(record, pool.volumes(), settings.lots(), new java.util.Random());
         LotsStore.write(player, shown);
         if (!ServerPlayNetworking.canSend(player, LotsNetworking.Offer.TYPE)) {
@@ -78,6 +70,23 @@ final class LotsService {
         }
         ServerPlayNetworking.send(player, new LotsNetworking.Offer(shown.offered(), pool.locked()));
         return true;
+    }
+
+    /** 眼下抽不了的原因（没次数、身体读不到、没有可抽的）；抽得了为空。先了结上次选定没给完的那一卷。 */
+    Optional<Component> refusal(ServerPlayer player) {
+        deliver(player);
+        LotsRecord record = accrue(player);
+        if (record.charges() <= 0) {
+            return Optional.of(waiting(player, record));
+        }
+        LotsPool pool = LotsPool.of(player, settings.excludedVolumes());
+        if (!pool.readable()) {
+            return Optional.of(Component.translatable(MESSAGE + "no_body"));
+        }
+        if (pool.volumes().isEmpty()) {
+            return Optional.of(Component.translatable(MESSAGE + (pool.locked() ? "locked" : "empty")));
+        }
+        return Optional.empty();
     }
 
     /** 玩家选定一卷：先记下选了哪卷，再给；给到手才扣次数。 */

@@ -27,7 +27,7 @@ dependencies {
     minecraft libs.minecraft
     implementation libs.fabric.loader
     implementation libs.fabric.api
-    // 签筒界面和出身事件归出身；目录、学卷和卷轴物品归功法库；庙的位置和在线时长归剧情；配置读写归 Framework。
+    // 签筒界面和出身事件归出身；目录、学卷和卷轴物品归功法库；庙的位置和在线时长归剧情；配置读写归 Framework；上香、摇签的身体动作归动画仓。
     // Kizuna 附属之间一律硬依赖，开发运行由完整装配装入同一批安装 JAR。
     compileOnly files(kizunaWorkspace.artifact('framework', 'server', false),
             kizunaWorkspace.artifact('origin', 'shared', false),
@@ -35,7 +35,8 @@ dependencies {
             kizunaWorkspace.artifact('technique', 'shared', false),
             kizunaWorkspace.artifact('technique', 'server', false),
             kizunaWorkspace.artifact('technique', 'fabric', false),
-            kizunaWorkspace.artifact('story', 'fabric', false))
+            kizunaWorkspace.artifact('story', 'fabric', false),
+            kizunaWorkspace.artifact('players-animation', '', false))
     compileOnly libs.tomlj
     // 候选和功法卷都是 protobuf 消息，编译时要看得见它的基类；运行时由出身和功法库带着。
     compileOnly libs.protobuf.java

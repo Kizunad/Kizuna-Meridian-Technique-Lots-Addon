@@ -1,0 +1,398 @@
+{
+  "textures": {
+    "incense": "meridian_technique_lots:item/incense",
+    "particle": "meridian_technique_lots:item/incense"
+  },
+  "display": {
+    "thirdperson_righthand": {"rotation": [-11.574, -7.628, -1.75], "translation": [-2.03, -5.123, 1.422], "scale": [1.0667, 1.0667, 1.0667]}
+  },
+  "elements": [
+    {
+      "name": "stick_l",
+      "from": [
+        7.0,
+        4,
+        7.4
+      ],
+      "to": [
+        7.5,
+        12,
+        7.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            1
+          ],
+          "texture": "#incense"
+        },
+        "down": {
+          "uv": [
+            0,
+            15,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        }
+      }
+    },
+    {
+      "name": "stick_l_tip",
+      "from": [
+        7.0,
+        12,
+        7.4
+      ],
+      "to": [
+        7.5,
+        12.6,
+        7.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        }
+      }
+    },
+    {
+      "name": "stick_m",
+      "from": [
+        7.75,
+        4,
+        8.1
+      ],
+      "to": [
+        8.25,
+        12,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            1
+          ],
+          "texture": "#incense"
+        },
+        "down": {
+          "uv": [
+            0,
+            15,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        }
+      }
+    },
+    {
+      "name": "stick_m_tip",
+      "from": [
+        7.75,
+        12,
+        8.1
+      ],
+      "to": [
+        8.25,
+        12.6,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        }
+      }
+    },
+    {
+      "name": "stick_r",
+      "from": [
+        8.5,
+        4,
+        7.6
+      ],
+      "to": [
+        9.0,
+        12,
+        8.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            1
+          ],
+          "texture": "#incense"
+        },
+        "down": {
+          "uv": [
+            0,
+            15,
+            2,
+            16
+          ],
+          "texture": "#incense"
+        }
+      }
+    },
+    {
+      "name": "stick_r_tip",
+      "from": [
+        8.5,
+        12,
+        7.6
+      ],
+      "to": [
+        9.0,
+        12.6,
+        8.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "south": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            2
+          ],
+          "texture": "#incense"
+        }
+      }
+    }
+  ]
+}

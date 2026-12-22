@@ -4,5 +4,6 @@
   "version": "1.0.0",
   "environment": "*",
   "entrypoints": {"fabric-client-gametest": ["dev.kizuna.meridian.lots.LotsRecording"]},
+  "mixins": ["meridian-technique-lots-clienttest.mixins.json"],
   "depends": {"meridian_technique_lots": "*"}
 }

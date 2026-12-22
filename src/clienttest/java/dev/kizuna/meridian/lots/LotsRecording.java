@@ -5,6 +5,8 @@ import static org.apache.commons.lang3.Validate.isTrue;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.kizuna.inventoryui.client.InventoryUiClient;
 import dev.kizuna.inventoryui.workspace.UiVersion;
+import dev.kizuna.meridian.lots.client.IncenseHand;
+import dev.kizuna.meridian.lots.clienttest.LotsLens;
 import dev.kizuna.meridian.origin.fabric.client.RecordingClock;
 import dev.kizuna.meridian.technique.fabric.TechniqueFabric;
 import dev.kizuna.meridian.technique.server.TechniqueService.VolumeAccess;
@@ -28,7 +30,14 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.locale.Language;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -116,6 +125,7 @@ public final class LotsRecording implements FabricClientGameTest {
             });
             if (modern) {
                 photograph(world);
+                rites(world);
             }
         } finally {
             Files.write(directory.resolve("frames.tsv"), rows);
@@ -149,6 +159,144 @@ public final class LotsRecording implements FabricClientGameTest {
         context.waitTicks(LOOK);
         isTrue(context.computeOnClient(client -> client.gui.screen() != null), "物品栏没打开");
         still(stills.resolve("inventory.png"));
+    }
+
+    /**
+     * 求签前的两段身体动作，第三人称（正面）和第一人称各拍一遍：空手点摆着的签筒捧起来摇、捧在手里对空右键摇、
+     * 神龛前上香（庙要剧情铺，这里在石台上摆支蜡烛，直接走上香入口）。每段摆出签以后按 Esc 合上，次数留着。
+     */
+    private void rites(TestSingleplayerContext world) throws IOException {
+        Path saved = directory;
+        var server = world.getServer();
+        context.setScreen(() -> null);
+        String tube = LotsMod.id("lot_tube").toString();
+        for (String command : List.of("clear @a", "execute as @p at @s align xyz run tp @s ~0.5 ~ ~0.5 0 0",
+                "execute at @p run fill ~-4 ~ ~-6 ~4 ~4 ~7 air",
+                "execute at @p run fill ~-4 ~-1 ~-6 ~4 ~-1 ~7 oak_planks")) {
+            server.runCommand(command);
+        }
+        for (boolean first : List.of(false, true)) {
+            // 第三人称不用原版正面镜头（离人 4 格，人只占画面一成半），改由 LotsLens 把摄像机挪到人身边近拍。
+            context.runOnClient(client -> {
+                client.options.setCameraType(first ? net.minecraft.client.CameraType.FIRST_PERSON
+                        : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                // 正面镜头不要界面；第一人称要看见手，隐藏界面会连手一起藏掉，所以留着。
+                if (client.gui.hud.isHidden() == first) {
+                    client.gui.hud.toggle();
+                }
+            });
+            String view = first ? "first" : "front";
+            // 近机位只管拍人，玩家低头看手里的东西就行；正面的动作由服务端直接触发。
+            String pitch = first ? "55" : "20";
+            // 空手点地上的签筒：低头看着它右键。
+            grant(world);
+            clearIncense(world);
+            server.runCommand("clear @a");
+            server.runCommand("execute at @p run setblock ~ ~ ~1 " + tube);
+            server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 " + pitch);
+            if (!first) {
+                // 右前方，人和地上的签筒都入画。
+                lens(new Vec3(-0.9, 1.15, 2.1), new Vec3(0, 0.75, 0.4));
+            }
+            rite("rite-pickup-" + view, first
+                    ? () -> context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT)
+                    : () -> server.runOnServer(running -> {
+                        ServerPlayer player = running.getPlayerList().getPlayers().getFirst();
+                        BlockPos at = player.blockPosition().south();
+                        player.gameMode.useItemOn(player, player.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                                new BlockHitResult(Vec3.atCenterOf(at), Direction.NORTH, at, false));
+                    }));
+            isTrue(context.computeOnClient(client -> client.player.getMainHandItem().is(LotTube.item())),
+                    "空手点签筒没捧进手里");
+            // 捧着对空右键摇。
+            grant(world);
+            // 第一人称捧着的签筒在视线下方，微微低头才看得见手和筒。
+            server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 " + (first ? "30" : "10"));
+            if (!first) {
+                // 正面近拍，半身到全身。
+                lens(new Vec3(-0.25, 1.2, 1.9), new Vec3(0, 0.95, 0));
+            }
+            // 低头时右键会点中地面，捧着的签筒就摆回地上了（这是正常玩法），所以摇签由服务端直接按「对空使用」触发。
+            rite("rite-shake-" + view, () -> server.runOnServer(running -> {
+                ServerPlayer player = running.getPlayerList().getPlayers().getFirst();
+                player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            }));
+            // 上香：身前一格摆石台和蜡烛，香插在石台上。
+            grant(world);
+            clearIncense(world);
+            server.runCommand("clear @a");
+            server.runCommand("execute at @p run setblock ~ ~ ~1 chiseled_stone_bricks");
+            // 蜡烛下面也要垫一块，不然悬在半空。
+            server.runCommand("execute at @p run setblock ~1 ~ ~1 chiseled_stone_bricks");
+            server.runCommand("execute at @p run setblock ~1 ~1 ~1 candle[lit=true]");
+            server.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 " + (first ? "25" : "15"));
+            if (!first) {
+                // 右侧偏前（插香的右手这边），人和石台都入画；再往前石台就挡住腿了。
+                lens(new Vec3(-1.9, 1.35, 0.7), new Vec3(0, 0.85, 0.45));
+            }
+            rite("rite-incense-" + view, () -> server.runOnServer(running -> LotsRite.begin(
+                    running.getPlayerList().getPlayers().getFirst(), LotsRite.Kind.INCENSE, LotsMod.service())));
+            checkIncense("rite-incense-" + view);
+            server.runCommand("execute at @p run fill ~ ~ ~1 ~1 ~1 ~1 air");
+            if (!first) {
+                context.runOnClient(client -> LotsLens.clear());
+            }
+        }
+        clearIncense(world);
+        context.runOnClient(client -> {
+            if (client.gui.hud.isHidden()) {
+                client.gui.hud.toggle();
+            }
+        });
+        context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        directory = saved;
+    }
+
+    /** 第三人称近机位。eye 是镜头位置、look 是对准的点，都相对玩家脚下（玩家面朝南）。 */
+    private void lens(Vec3 eye, Vec3 look) {
+        context.runOnClient(client -> {
+            Vec3 feet = client.player.position();
+            LotsLens.aim(feet.add(eye), feet.add(look));
+        });
+    }
+
+    /** 上一段插的香还在冒烟，会混进下一段画面，先撤掉。 */
+    private void clearIncense(TestSingleplayerContext world) {
+        world.getServer().runCommand("kill @e[type=item_display,tag=" + LotsRite.INCENSE_TAG + "]");
+    }
+
+    private void grant(TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> LotsMod.service().grant(server.getPlayerList().getPlayers().getFirst()));
+    }
+
+    /** 拍一段：停一会儿、动手、等签摆出来、看一会儿、Esc 合上。 */
+    private void rite(String name, Runnable act) throws IOException {
+        directory = Files.createDirectories(FRAMES.resolve(name));
+        // 上一趟录得更长时会剩下多出来的帧，先清掉。
+        try (var old = Files.newDirectoryStream(directory, "*.png")) {
+            for (Path frame : old) {
+                Files.delete(frame);
+            }
+        }
+        rows.clear();
+        started = System.nanoTime();
+        try {
+            roll(10);
+            rows.add("# 动手");
+            act.run();
+            for (int tick = 0; tick < WAIT && !context.computeOnClient(client -> lots(client.gui.screen())); tick++) {
+                roll(1);
+            }
+            isTrue(context.computeOnClient(client -> lots(client.gui.screen())), "%s：做完动作没摆出签", name);
+            // 成片里页面只留一遍、两秒（make.sh 按这两行标记剪），动作段不带页面。
+            rows.add("# 出签");
+            roll(40);
+            rows.add("# 合上");
+            context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+            roll(10);
+        } finally {
+            Files.write(directory.resolve("frames.tsv"), rows);
+        }
     }
 
     private void still(Path path) {
@@ -310,10 +458,34 @@ public final class LotsRecording implements FabricClientGameTest {
             String screen = context.computeOnClient(client -> {
                 RecordingClock.tick(client.gui.screen());
                 capture(client, directory.resolve(name));
-                return client.gui.screen() == null ? "-" : client.gui.screen().getClass().getSimpleName();
+                return (client.gui.screen() == null ? "-" : client.gui.screen().getClass().getSimpleName())
+                        + "\t" + incense(client);
             });
             rows.add(name + "\t" + (System.nanoTime() - started) / 1_000_000 + "\t" + screen);
         }
+    }
+
+    /** 这一帧画得出来的香：手里几支、插着几支。 */
+    private static String incense(Minecraft client) {
+        if (client.level == null || client.player == null) {
+            return "-";
+        }
+        int planted = 0;
+        for (var entity : client.level.entitiesForRendering()) {
+            if (entity instanceof Display.ItemDisplay stick && IncenseHand.drawn(stick)) {
+                planted++;
+            }
+        }
+        return (IncenseHand.holding(client.player) ? 1 : 0) + "+" + planted;
+    }
+
+    /** 上香那段：手里见香起，到摆签为止，每一帧恰好一支，先在手里后在炉里。 */
+    private void checkIncense(String name) {
+        List<String> counts = rows.stream().takeWhile(row -> !row.equals("# 出签")).filter(row -> !row.startsWith("#"))
+                .map(row -> row.substring(row.lastIndexOf('\t') + 1)).dropWhile("0+0"::equals).toList();
+        int held = (int) counts.stream().takeWhile("1+0"::equals).count();
+        isTrue(held > 20 && held < counts.size() && counts.stream().skip(held).allMatch("0+1"::equals),
+                "%s：手里和炉里的香没接上：%s", name, counts);
     }
 
     private static void capture(Minecraft client, Path path) {

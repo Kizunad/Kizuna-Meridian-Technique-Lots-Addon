@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.kizuna.meridian.lots.clienttest.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["LotsLensMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -27,6 +27,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -256,15 +258,120 @@ public final class LotsGameTest {
     public void lotTubeOpensAndKeepsTheDraw(GameTestHelper test) {
         BlockPos at = new BlockPos(2, 1, 2);
         test.setBlock(at, LotTube.block());
-        new Steps(test).settled(UUID.randomUUID(), visitor -> {
+        var steps = new Steps(test);
+        steps.settled(UUID.randomUUID(), visitor -> {
+            // 空手点摆着的签筒：捧进主手摇，摇完才摆签。
             use(test, visitor, at);
-            test.assertTrue(visitor.offers().size() == 2 && visitor.record().charges() == 1, "签筒没打开");
-            // 次数用完以后再点不摆签。
-            visitor.choose(visitor.record().offered().getFirst());
-            use(test, visitor, at);
-            test.assertTrue(visitor.offers().size() == 2, "没次数也摆了签");
-            visitor.leave();
-            test.succeed();
+            test.assertTrue(test.getBlockState(at).isAir() && visitor.player().getMainHandItem().is(LotTube.item()),
+                    "空手点签筒没捧起来");
+            test.assertTrue(visitor.offers().size() == 1, "还没摇完就摆了签");
+            steps.when(() -> visitor.offers().size() == 2, "摇完没摆签", () -> {
+                test.assertTrue(visitor.record().charges() == 1, "摇签扣了次数");
+                // 次数用完以后捧着再摇不摆签，也不做动作。
+                visitor.choose(visitor.record().offered().getFirst());
+                shake(test, visitor);
+                test.assertFalse(LotsRite.busy(visitor.player()), "没次数还在摇");
+                steps.after(LotsRite.Kind.SHAKE.ticks() * 2, () -> {
+                    test.assertTrue(visitor.offers().size() == 2, "没次数也摆了签");
+                    visitor.leave();
+                    test.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void puttingTheTubeDownStopsTheShake(GameTestHelper test) {
+        var steps = new Steps(test);
+        steps.settled(UUID.randomUUID(), visitor -> {
+            visitor.player().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(LotTube.item()));
+            shake(test, visitor);
+            test.assertTrue(LotsRite.busy(visitor.player()), "捧着签筒右键没摇");
+            visitor.player().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            steps.after(LotsRite.Kind.SHAKE.ticks() * 2, () -> {
+                test.assertTrue(!LotsRite.busy(visitor.player()) && visitor.offers().size() == 1
+                        && visitor.record().charges() == 1, "签筒离手了还摆签或扣次数");
+                visitor.leave();
+                test.succeed();
+            });
+        });
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void incenseIsPlantedThenTheLotsAreLaidOut(GameTestHelper test) {
+        var steps = new Steps(test);
+        steps.settled(UUID.randomUUID(), visitor -> {
+            ServerPlayer player = visitor.player();
+            test.assertTrue(LotsRite.begin(player, LotsRite.Kind.INCENSE, LotsMod.service()), "上香没开始");
+            test.assertTrue(!player.hasAttached(HeldIncense.STATE), "手还没抬就有香");
+            // 每一刻都对：手里标着没插时身前没有香，标着插下的那支时那支就在；开始有了就不断。
+            boolean[] seen = new boolean[2];
+            steps.when(() -> {
+                Integer held = player.getAttached(HeldIncense.STATE);
+                var planted = player.level().getEntitiesOfClass(Display.ItemDisplay.class,
+                        player.getBoundingBox().inflate(2), stick -> stick.entityTags().contains(LotsRite.INCENSE_TAG));
+                if (held != null && held == HeldIncense.IN_HAND) {
+                    test.assertTrue(planted.isEmpty() && !seen[1], "手里的还没插，身前已经有一支");
+                    seen[0] = true;
+                } else if (held != null) {
+                    test.assertTrue(planted.size() == 1 && planted.getFirst().getId() == held, "插下的那支对不上");
+                    seen[1] = true;
+                } else {
+                    test.assertTrue(!seen[0] || !planted.isEmpty(), "手里和身前都没有香");
+                }
+                test.assertTrue(player.getInventory().isEmpty(), "香跑进物品栏了");
+                return visitor.offers().size() == 2;
+            }, "上完香没摆签", () -> {
+                test.assertTrue(seen[0] && seen[1], "手里没拿过香，或没交到炉里");
+                test.assertTrue(!player.hasAttached(HeldIncense.STATE), "做完了手里还记着香");
+                var sticks = player.level().getEntitiesOfClass(Display.ItemDisplay.class,
+                        player.getBoundingBox().inflate(2), stick -> stick.entityTags().contains(LotsRite.INCENSE_TAG));
+                test.assertTrue(sticks.size() == 1, "身前没插上香：" + sticks.size());
+                double height = sticks.getFirst().getY() - player.getY();
+                test.assertTrue(Math.abs(height - 1.15) < 0.05, "香插的高度不对：" + height);
+                visitor.leave();
+                test.succeed();
+            });
+        });
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void walkingAwayDropsTheHeldIncense(GameTestHelper test) {
+        var steps = new Steps(test);
+        steps.settled(UUID.randomUUID(), visitor -> {
+            ServerPlayer player = visitor.player();
+            test.assertTrue(LotsRite.begin(player, LotsRite.Kind.INCENSE, LotsMod.service()), "上香没开始");
+            steps.when(() -> player.hasAttached(HeldIncense.STATE), "举起来手里没香", () -> {
+                player.teleportTo(player.getX(), player.getY() + 3, player.getZ());
+                steps.after(2, () -> {
+                    test.assertTrue(!LotsRite.busy(player) && !player.hasAttached(HeldIncense.STATE)
+                            && visitor.offers().size() == 1, "走开了手里还有香，或照样摆了签");
+                    visitor.leave();
+                    test.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(maxTicks = TIMEOUT)
+    public void clearedIncenseStopsSmoking(GameTestHelper test) {
+        var steps = new Steps(test);
+        steps.settled(UUID.randomUUID(), visitor -> {
+            ServerPlayer player = visitor.player();
+            test.assertTrue(LotsRite.begin(player, LotsRite.Kind.INCENSE, LotsMod.service()), "上香没开始");
+            steps.when(() -> visitor.offers().size() == 2, "上完香没摆签", () -> {
+                var stick = player.level().getEntitiesOfClass(Display.ItemDisplay.class,
+                        player.getBoundingBox().inflate(2), found -> found.entityTags().contains(LotsRite.INCENSE_TAG))
+                        .getFirst();
+                UUID id = stick.getUUID();
+                test.assertTrue(LotsRite.smoking(id), "刚插的香没在冒烟");
+                stick.discard();
+                steps.after(2, () -> {
+                    test.assertTrue(!LotsRite.smoking(id), "香撤掉了还在原地冒烟");
+                    visitor.leave();
+                    test.succeed();
+                });
+            });
         });
     }
 
@@ -281,6 +388,11 @@ public final class LotsGameTest {
         Map<String, VolumeAccess> found = new HashMap<>();
         volumes.forEach(volume -> found.put(volume, visitor.access(volume)));
         return found;
+    }
+
+    private static void shake(GameTestHelper test, Visitor visitor) {
+        visitor.player().gameMode.useItem(visitor.player(), test.getLevel(), visitor.player().getMainHandItem(),
+                InteractionHand.MAIN_HAND);
     }
 
     private static void use(GameTestHelper test, Visitor visitor, BlockPos at) {
