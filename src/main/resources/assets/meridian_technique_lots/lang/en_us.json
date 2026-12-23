@@ -26,5 +26,7 @@
   "block.meridian_technique_lots.lot_tube": "Lot Tube",
   "command.meridian_technique_lots.given": "%s now has %s draw(s)",
   "block.meridian_technique_lots.lot_tube.tooltip": "Shake it in your hand, or use a placed one with an empty hand. You can draw again every few days online.",
-  "message.meridian_technique_lots.hands_full": "Empty your main hand to pick up the lot tube."
+  "message.meridian_technique_lots.hands_full": "Empty your main hand to pick up the lot tube.",
+  "guide.meridian_technique_lots.tube.title": "Lot-Drawing Guide",
+  "guide.meridian_technique_lots.tube.note": "The lot tube is made from bamboo, paper and sticks. A technique chosen from the lots cannot be changed afterwards."
 }

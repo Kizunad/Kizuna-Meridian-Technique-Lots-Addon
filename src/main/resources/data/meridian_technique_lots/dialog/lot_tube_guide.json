@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "translate": "guide.meridian_technique_lots.tube.title"
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": {
+        "translate": "guide.meridian_technique_lots.tube.note"
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "meridian_technique_lots:lot_tube"
+      },
+      "description": {
+        "contents": {
+          "translate": "block.meridian_technique_lots.lot_tube",
+          "extra": [
+            {
+              "text": "  "
+            },
+            {
+              "translate": "block.meridian_technique_lots.lot_tube.tooltip"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
