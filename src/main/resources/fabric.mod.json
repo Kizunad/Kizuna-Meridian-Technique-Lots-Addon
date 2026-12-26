@@ -24,7 +24,8 @@
     "meridian_origin": "*",
     "meridian_technique": "*",
     "meridian_story": "*",
-    "kizuna_players_animation": "*"
+    "kizuna_players_animation": "*",
+    "meridian_sounds": "*"
   },
   "entrypoints": {
     "main": [

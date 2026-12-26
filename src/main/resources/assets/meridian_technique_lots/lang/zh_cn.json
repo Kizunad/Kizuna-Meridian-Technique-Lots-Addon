@@ -16,7 +16,7 @@
   "screen.meridian_technique_lots.forms": "共 %s 式。",
   "screen.meridian_technique_lots.form": "%s：%s",
   "message.meridian_technique_lots.ready": "可以抽签了：去土地庙的神龛前，或者用签筒。",
-  "message.meridian_technique_lots.waiting": "现在没有可抽的签，大约 %s 个在线日后再来。",
+  "message.meridian_technique_lots.waiting": "现在没有可抽的签，在游戏里再过大约 %s 天就能抽了。",
   "message.meridian_technique_lots.none": "现在没有可抽的签。",
   "message.meridian_technique_lots.locked": "剩下的签条件还不够，没有抽，次数留着。",
   "message.meridian_technique_lots.empty": "能抽的功法都学会了，次数留着。",
@@ -25,7 +25,7 @@
   "message.meridian_technique_lots.learned": "学会了%s。",
   "block.meridian_technique_lots.lot_tube": "签筒",
   "command.meridian_technique_lots.given": "%s 现在能抽 %s 次",
-  "block.meridian_technique_lots.lot_tube.tooltip": "捧在手里右键摇签，或空手点摆着的签筒。每过几个在线日能抽一次。",
+  "block.meridian_technique_lots.lot_tube.tooltip": "捧在手里右键摇签，或空手点摆着的签筒。在游戏里每过七天能抽一次，下线的时间不算。",
   "message.meridian_technique_lots.hands_full": "空着手才捧得起签筒。",
   "guide.meridian_technique_lots.tube.title": "抽签图鉴",
   "guide.meridian_technique_lots.tube.note": "签筒用竹子和纸、木棍做成。抽到的功法选定以后不能换。"

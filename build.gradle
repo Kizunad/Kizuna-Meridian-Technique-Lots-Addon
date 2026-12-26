@@ -36,7 +36,8 @@ dependencies {
             kizunaWorkspace.artifact('technique', 'server', false),
             kizunaWorkspace.artifact('technique', 'fabric', false),
             kizunaWorkspace.artifact('story', 'fabric', false),
-            kizunaWorkspace.artifact('players-animation', '', false))
+            kizunaWorkspace.artifact('players-animation', '', false),
+            kizunaWorkspace.artifact('sounds', '', false))
     compileOnly libs.tomlj
     // 候选和功法卷都是 protobuf 消息，编译时要看得见它的基类；运行时由出身和功法库带着。
     compileOnly libs.protobuf.java

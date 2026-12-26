@@ -1,6 +1,7 @@
 package dev.kizuna.meridian.lots;
 
 import dev.kizuna.meridian.lots.mixin.ItemDisplayAccess;
+import dev.kizuna.meridian.sounds.MeridianSounds;
 import dev.kizuna.playeranimation.server.ServerPlayerAnimations;
 import java.util.Map;
 import java.util.Optional;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -153,8 +153,9 @@ final class LotsRite {
         if (rite.kind() == Kind.SHAKE) {
             // 竹签在筒里磕碰，一下比一下重。
             float loud = 0.4F + 0.2F * rite.beat();
-            level.playSound(null, player.getX(), player.getEyeY() - 0.5, player.getZ(), SoundEvents.BAMBOO_WOOD_HIT,
-                    SoundSource.PLAYERS, loud, 1.3F + 0.1F * rite.beat());
+            level.playSound(null, player.getX(), player.getEyeY() - 0.5, player.getZ(),
+                    MeridianSounds.get("ui.lots.shake"),
+                    SoundSource.PLAYERS, loud, 0.95F + 0.05F * rite.beat());
             return;
         }
         if (rite.beat() == 0) {
@@ -181,7 +182,7 @@ final class LotsRite {
         level.addFreshEntity(stick);
         // 手里的什么时候不画由客户端看这一支：它画得出来了才撤。
         player.setAttached(HeldIncense.STATE, stick.getId());
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.CANDLE_PLACE, SoundSource.PLAYERS, 0.5F, 1.4F);
+        level.playSound(null, at.x, at.y, at.z, MeridianSounds.get("ui.incense.plant"), SoundSource.PLAYERS, 0.7F, 1);
     }
 
     private static void burn(MinecraftServer server) {
